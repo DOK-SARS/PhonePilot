@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: PhonePilot contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+schema_version = "1.0.0"
+id = "phone_camera"
+version = "0.1.23"
+name = "PhonePilot"
+tagline = "Use your phone to shoot reference takes in Blender"
+maintainer = "Phone Camera Studio"
+type = "add-on"
+blender_version_min = "5.2.0"
+platforms = ["windows-x64"]
+license = ["SPDX:GPL-3.0-or-later"]
+wheels = [
+  "./wheels/cffi-2.1.1-cp313-cp313-win_amd64.whl",
+  "./wheels/colorama-0.4.6-py2.py3-none-any.whl",
+  "./wheels/cryptography-51.0.1-cp311-abi3-win_amd64.whl",
+  "./wheels/pillow-13.0.0-cp313-cp313-win_amd64.whl",
+  "./wheels/pycparser-3.12-py3-none-any.whl",
+  "./wheels/qrcode-8.2-py3-none-any.whl",
+]
+[permissions]
+network = "Serve the paired phone on the selected local network interface"
+files = "Store camera takes, session pairing pages and local certificates"
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc", "*.zip"]

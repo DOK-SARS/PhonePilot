@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: PhonePilot contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#20262c"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/app-icon.png"><title>PhonePilot · Viewfinder</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/glass.css"></head>
+<body data-studio-mode="shoot" data-access="waiting">
+<aside id="startupNotice" role="status">
+ <strong id="startupTitle">Opening PhonePilot {{phone_camera_version}}</strong>
+ <p id="startupHint">Still loading? Save your project, restart Blender, then scan the new code.</p>
+</aside>
+<main id="camera-app"><div id="viewfinder">
+<img id="preview" alt="Waiting for the live camera view">
+<canvas id="optical" aria-hidden="true"></canvas>
+<div id="cameraHud" inert>
+<header>
+ <canvas id="travelCompass" width="336" height="336" role="img" aria-label="Camera aim and forward travel in world space"></canvas>
+ <div id="movementBar" role="group" aria-label="Movement Follow">
+ <span id="connection" role="img" aria-label="Connecting"></span>
+ <span class="follow-label">Follow</span><div id="followKeys"></div>
+ <output id="followMode" aria-live="polite">Follow Yaw</output>
+ <button id="rebaseMovement" aria-label="Set forward to the current camera heading" title="Set forward" hidden><span data-icon="navigation"></span>Set forward</button>
+ <button id="speedCycle" aria-label="Move speed 1×. Tap to change.">1×</button>
+</div>
+ <time id="elapsed" aria-label="Recording time"></time>
+ <div class="optics"><output id="lensReadout">— mm</output>
+<div id="framingControl">
+ <button id="framingButton" type="button" disabled aria-label="Change aspect ratio" aria-expanded="false" aria-controls="framingOptions"><i class="frame-shape" data-shape="wide" aria-hidden="true"></i><span id="framingValue">—</span></button>
+ <div id="framingOptions" class="panel" role="group" aria-label="Aspect ratio" hidden>
+  <button type="button" data-framing="project">Use project ratio</button>
+  <button type="button" data-framing="16:9"><i class="frame-shape" data-shape="wide" aria-hidden="true"></i>16:9</button>
+  <button type="button" data-framing="21:9"><i class="frame-shape" data-shape="wide" aria-hidden="true"></i>21:9</button>
+  <button type="button" data-framing="1:1"><i class="frame-shape" data-shape="square" aria-hidden="true"></i>1:1</button>
+  <button type="button" data-framing="9:16"><i class="frame-shape" data-shape="tall" aria-hidden="true"></i>9:16</button>
+ </div>
+</div>
+</div>
+<button id="backStage"><span data-icon="scene"></span>Props</button><button id="release">Release</button><button id="settingsButton" class="icon" aria-label="Control settings" title="Control settings"><span data-icon="settings"></span></button></header>
+
+<div id="pickSurface" aria-label="Select an object or choose where to place it"></div><div id="selectionMarker" class="reticle" hidden aria-label="Selected object"></div><div id="targetMarker" class="reticle watched" hidden aria-label="Tracking subject"></div><div id="directionMarker" hidden aria-label="Object faces this way">↑</div><div id="placementMarker" hidden>＋</div>
+<section id="editPanel" class="panel" hidden aria-label="Set dressing"><div class="panel-title"><h2>Props</h2><button id="addToggle" aria-expanded="false">+ Add</button><button id="closeEdit" class="icon" aria-label="Close set tools">×</button></div>
+ <div class="selected-row"><i id="selectedColor"></i><select id="objects" aria-label="Select object"><option value="">Select object</option></select><button id="locateObject" aria-label="Locate selected object"><span data-icon="focus"></span><span>Locate</span></button><button id="editWatch" aria-label="Track selected object"><span data-icon="eye"></span>Track</button></div><p id="assetHint" hidden>Scene object. Edit its transform in Blender.</p>
+ <details id="addTools"><summary hidden>Add object</summary><div class="asset-grid"><button data-kind="person">Person</button><button data-kind="car">Car</button><button data-kind="box">Box</button><button data-kind="pillar">Pillar</button><button data-kind="sphere">Sphere</button></div><p id="placeHelp"></p><button id="cancelPlace" hidden>Cancel placement</button></details>
+ <div class="transform-tabs" role="group" aria-label="Edit object"><button data-transform="move" class="icon" aria-label="Move object" aria-pressed="false"><span data-icon="move"></span></button><button data-transform="rotate" class="icon" aria-label="Rotate object" aria-pressed="false"><span data-icon="rotate"></span></button><button data-transform="scale" class="icon" aria-label="Scale object" aria-pressed="false"><span data-icon="scale"></span></button><button data-transform="identity" class="icon" aria-label="Name and color" aria-pressed="false"><span data-icon="pencil"></span></button></div>
+ <fieldset id="transformTools" hidden><legend id="transformLabel">Move object</legend>
+<div data-transform-panel="move"><div class="nudge"><button data-nudge="0,0,1">Raise</button><button data-nudge="0,1,0" aria-label="Move farther away"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 11.5 9 6.5 14 11.5" transform="rotate(0 9 9)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-nudge="0,0,-1">Lower</button><button data-nudge="-1,0,0" aria-label="Move left"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 11.5 9 6.5 14 11.5" transform="rotate(270 9 9)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-nudge="0,-1,0" aria-label="Move closer"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 11.5 9 6.5 14 11.5" transform="rotate(180 9 9)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button data-nudge="1,0,0" aria-label="Move right"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 11.5 9 6.5 14 11.5" transform="rotate(90 9 9)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="step-choice"><button data-step=".25" aria-pressed="true">Fine</button><button data-step="1" aria-pressed="false">Coarse</button><select id="propStep" hidden><option value=".25">0.25</option><option value="1">1</option></select></div></div>
+<div data-transform-panel="rotate" hidden><label>Heading <output id="rotationValue">0°</output><input id="rotationRange" aria-label="Object heading" type="range" min="-180" max="180" step="1"></label></div>
+<div data-transform-panel="scale" hidden><label>Size <output id="scaleValue">1.0×</output><input id="scaleRange" aria-label="Object size" type="range" min=".1" max="5" step=".05" value="1"></label></div>
+ <div data-transform-panel="identity" hidden><div class="name-row"><input id="objectName" maxlength="40" aria-label="Object name" placeholder="Enter a name"><button id="saveIdentity">Rename</button></div><div id="colorPalette" aria-label="Stand-in color"></div></div></fieldset>
+ <div class="object-tools edit-actions"><button id="undoProp" class="icon" aria-label="Undo last edit" title="Undo"><span data-icon="undo"></span></button><button id="duplicate" class="icon" aria-label="Duplicate object" title="Duplicate"><span data-icon="copy"></span></button><button id="deleteProp" class="icon" aria-label="Delete object" title="Delete"><span data-icon="trash"></span></button></div>
+</section><div id="editPaused" hidden>Gyro paused</div>
+
+<div id="padEditor" hidden role="group" aria-label="Edit stick layout">
+ <input id="padScale" aria-label="Selected stick size" type="range" min="75" max="135" step="5">
+ <button id="defaultPads">Reset layout</button><button id="cancelPads">Cancel</button><button id="savePads">Save</button>
+</div>
+<section class="controls" aria-label="Touch controls"><div id="moveGroup"><button id="move" class="pad" aria-label="Move stick"><span class="chevrons"><i class="north"></i><i class="east"></i><i class="south"></i><i class="west"></i></span><span class="knob"></span></button><button id="stopMove" hidden>Stop move</button></div><div id="lookGroup"><button id="look" class="pad" aria-label="Look stick"><span class="chevrons"><i class="north"></i><i class="east"></i><i class="south"></i><i class="west"></i></span><span class="knob"></span><span class="axis top">↑</span><span class="axis bottom">↓</span><span class="axis left">−</span><span class="axis right">＋</span></button></div></section>
+<section id="manualStrips" aria-label="Height and zoom controls"><div id="heightStrip" class="control-strip" role="slider" tabindex="0" aria-label="Height control. Release to stop." aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><span class="height-chevron" data-icon="chevron-up"></span><i class="height-track"></i><i class="height-thumb"></i><span class="strip-bottom height-chevron" data-icon="chevron-down"></span></div><div id="lensStrip" class="control-strip" role="slider" tabindex="0" aria-label="Focal length. Slide up to zoom in or down to zoom out." aria-valuemin="12" aria-valuemax="100"><span>＋</span><canvas id="verticalRuler" aria-hidden="true"></canvas><span class="strip-bottom">−</span></div></section>
+<button id="reset" aria-label="Return to start" title="Return to start"><span data-icon="home"></span></button>
+<section id="flightBar" aria-label="Camera controls">
+ <button id="motionEnable" aria-pressed="false"><span id="motionIcon" data-icon="smartphone"></span><span id="motionEnableLabel">Use gyro</span></button>
+ <button id="record" class="record icon" aria-label="Record" title="Record" data-action="record"><span class="record-glyph"></span></button>
+ <button id="watchTarget" disabled aria-label="Track Subject" aria-pressed="false"><span data-icon="eye"></span><span id="watchTargetLabel">Track</span></button>
+ <div id="gyroTools">
+  <button id="levelLock" hidden aria-pressed="false">Lock horizon</button>
+ </div>
+</section>
+<div id="mediaTools">
+ <button id="capture" class="icon" aria-label="Capture still" title="Capture still"><span data-icon="camera"></span></button>
+ <button id="openReview" class="icon" aria-label="Library" title="Library"><span data-icon="playback"></span></button>
+</div>
+<section id="reviewBar" hidden aria-label="Take review"><div class="review-top"><button id="continueShoot" class="icon" data-mode="shoot" aria-label="Back to viewfinder" title="Back to viewfinder"><span data-icon="back"></span></button><select id="take" aria-label="Select take"><option value="">No takes yet</option></select><button id="captureReview" class="icon" aria-label="Capture this frame"><span data-icon="camera"></span></button><button id="reviewMore" class="icon" aria-label="More take options">⋯</button></div><div id="reviewExtras" hidden><button id="openExport">Export video</button><button id="objectTable">Object guide</button><button id="openGallery">Library</button></div><div class="review-bottom"><div class="timeline"><output id="currentTime">00:00.0</output><input id="seekFrame" aria-label="Playback frame" type="range" min="1" max="240" value="1"><output id="totalTime">00:10.0</output></div><div class="review-actions"><output id="frameLabel">Frame 1 / 240</output><div class="transport"><button id="previousFrame" class="icon" aria-label="Previous frame"><span data-icon="previous"></span></button><button id="reviewPlay" class="icon" aria-label="Play"><span id="reviewPlayGlyph"></span></button><button id="nextFrame" class="icon" aria-label="Next frame"><span data-icon="next"></span></button></div><button id="retake"><span data-icon="undo"></span>Retake</button></div></div></section>
+<section id="galleryPanel" class="panel" hidden aria-label="Library"><div class="panel-title"><h2>Library</h2><button id="closeGallery" class="icon" aria-label="Close library">×</button></div><div class="library-tabs" role="group" aria-label="Library view"><button data-library="takes" aria-pressed="true">Takes</button><button data-library="shots" aria-pressed="false">Stills</button></div><p id="libraryEmpty"></p><div id="takeList"></div><div id="shotList" hidden></div><figure id="shotDetail" hidden><img id="shotImage" alt="Saved camera still"><figcaption id="shotCaption"></figcaption><a id="downloadShot" download>Download PNG</a><button id="restoreShot">Restore camera and set</button></figure></section>
+<section id="tablePanel" class="panel" hidden aria-label="Object guide"><div class="panel-title"><h2>Object guide</h2><button id="closeTable" class="icon" aria-label="Close object guide">×</button></div><textarea id="tableText" readonly aria-label="Object guide text"></textarea><div class="object-tools"><button id="copyTable">Copy</button><a id="downloadTable" download="objects.txt">Download TXT</a></div></section>
+<footer><span id="metrics">Waiting for preview</span><span id="hint"></span></footer>
+<section id="settings" class="panel" hidden aria-label="Control settings"><div class="panel-title"><h2>Settings</h2><small id="stageTitle" title="Active Blender scene">Scene</small><small id="webVersion">v{{phone_camera_version}}</small><div class="aim-choice" role="group" aria-label="Aim with"><button id="gyroMode">Gyro</button><button id="touchMode">Sticks</button></div><button id="showGuide" class="icon" aria-label="Quick guide">?</button><button id="closeSettings" class="icon" aria-label="Close settings">×</button></div><div id="primarySettings" class="settings-grid"><label>Move speed<output></output><input id="moveSpeed" type="range" min=".1" max="20" step=".1" value="4"></label><label>Gyro sensitivity<output></output><input id="tiltRange" type="range" min=".5" max="2" step=".1" value="1"></label><label>Move smoothing<output></output><input id="moveTau" type="range" min="0" max="1" step=".01" value=".22"></label><label>Turn smoothing<output></output><input id="rotTau" type="range" min="0" max="1" step=".01" value=".09"></label><label>Stick turn speed<output></output><input id="turnRate" type="range" min=".1" max="2" step=".1" value="1"></label><label>Stick dead zone<output></output><input id="deadzone" type="range" min="0" max=".4" step=".01" value=".1"></label><button id="editPads">Stick layout <span aria-hidden="true">›</span></button></div><div class="settings-actions"><button id="saveStart">Save start</button><button id="restoreDefaults">Reset controls</button></div><p id="settingsError" role="alert" hidden><span id="settingsErrorText"></span> <button id="settingsDismissError">Dismiss</button></p></section>
+</div>
+<section id="orientationGate" hidden role="dialog" aria-modal="true" aria-labelledby="orientationTitle">
+ <svg class="rotate-phone" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><g><rect x="30" y="14" width="36" height="68" rx="8"/><path d="M43 75h10"/></g><path d="M47 4a44 44 0 0 1 44 40m-7-6 7 7 4-9" stroke-width="2"/></svg><h2 id="orientationTitle">Turn your phone sideways</h2>
+ <p id="orientationNote"></p><button id="resumeGrip" hidden>Resume</button>
+ <button id="portraitStop" hidden>Stop and save</button>
+</section>
+<div id="accessGate">
+ <button id="claim" type="button" disabled><span data-icon="focus"></span><span>Take Control</span></button>
+ <span id="gateReason" role="status"></span>
+</div>
+<button id="mode" type="button" hidden></button>
+<button id="message" role="status" aria-live="polite" title="Show details"></button>
+<section id="pairingPanel" class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="pairingTitle"><h2 id="pairingTitle">Pair PhonePilot</h2><p>Paste the pairing link from Safari.</p><form id="pairingForm"><label for="pairingAddress">Pairing link</label><input id="pairingAddress" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://…/#token=…" required><p id="pairingError" role="alert" hidden></p><button id="pairingSubmit" type="submit">Connect</button></form><p class="pairing-note">In the viewfinder, open Settings → ? → Home Screen → Copy link.</p></section><section id="installHelp" class="panel" hidden><div class="panel-title"><h2>Add to Home Screen</h2><button id="closeInstall" class="icon" aria-label="Close">×</button></div><p>In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if available.</p><label for="pairingLink">Pairing link</label><input id="pairingLink" type="text" readonly aria-label="Full pairing link"><button id="copyPairingLink">Copy link</button><p>Paste this link if the Home Screen app asks to pair.</p></section>
+<section id="guide" hidden role="dialog" aria-modal="true" aria-label="Quick guide">
+ <div class="guide-card">
+  <div id="guideScene" aria-hidden="true">
+   <div class="demo-screen"><canvas></canvas><div class="demo-pads"></div></div>
+   <div class="demo-key"><span>Aim</span><span>Move</span></div>
+   <div id="demoCue"></div>
+  </div>
+  <div class="guide-copy">
+   <div class="guide-nav"><span id="guideCount"></span><button id="skipGuide">Skip</button></div>
+   <div class="guide-body">
+    <h2 id="guideTitle"></h2>
+    <p id="guideText"></p>
+    <div id="guideDemo" hidden><div id="axisDemo"></div><output id="demoMode" aria-live="polite"></output></div>
+   </div>
+   <div class="guide-nav"><button id="prevGuide">Back</button><button id="installButton">Home Screen</button><button id="nextGuide">Next</button></div>
+  </div>
+ </div>
+</section>
+</div></main><div id="lockHint" hidden><span data-icon="lock"></span></div><section id="exportPanel" class="panel" hidden aria-label="Video export"><div class="panel-title"><h2>Export · <span id="exportTake"></span></h2><button id="closeExport" class="icon" aria-label="Close export">×</button></div><p id="exportStatus"></p><progress id="exportProgress" max="100" value="0" hidden></progress><div class="export-actions"><button id="startExport">Export video</button><button id="saveVideo" hidden>Save video</button><button id="cancelExport" hidden>Cancel export</button></div><p id="exportNote" hidden></p></section>
+<script type="module" src="/app.js"></script></body></html>
+
+

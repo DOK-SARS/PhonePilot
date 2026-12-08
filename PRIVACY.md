@@ -1,0 +1,11 @@
+# PhonePilot data handling
+
+Scope: the Windows Blender extension version 0.1.23 and its bundled mobile page. A future download website and GitHub have separate hosting, download and logging arrangements.
+
+Blender starts an HTTPS service on the selected interface and an assigned port. The pairing URL contains the host address and a random session bearer token in its fragment. The QR is generated locally. The browser reads the fragment, caches pairing information in localStorage and authenticates requests to Blender. Treat the entire QR or link as a credential. Another device able to reach the service and pair can view scene information and potentially control the camera.
+
+When enabled and permitted, device-orientation events are processed in the browser. Control messages send derived camera input, joystick values, lens and session/client state to Blender over the local connection. Timing, latency, buffer and recent connection events are reported to Blender for diagnostics. Blender sends preview frames of the virtual scene back to the browser. Recording captures virtual camera poses and lens samples, plus timing, scene layout, object IDs, colors, names and positions. These can reveal unreleased work.
+
+The extension user directory contains certificates and project-specific output. The CA and server private keys are persisted locally without passphrase encryption. Only the public CA certificate is intended for phone setup. Project data can include diagnostics, saved layouts, stills, Takes, object guides, export job metadata, Blender snapshots during export, and videos. Takes can also persist as objects, actions and text data in a saved .blend. Downloaded files persist wherever the user saves them. The browser retains preferences and pairing state for its origin.
+
+To stop transmission, stop the session in Blender. Clear the site's storage on the phone to remove local browser state. Remove unwanted project output, exported copies and saved scene data separately. When retiring pairing certificates, remove installed CA trust on devices and remove the local certificate directory after stopping the service. Closing a session does not erase stored files. No external telemetry or generative-model upload endpoint was identified in the audited extension. Sending exported materials to a model or third party is a separate user action.

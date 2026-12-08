@@ -1,0 +1,47 @@
+/* SPDX-FileCopyrightText: PhonePilot contributors */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+#optical{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+body[data-material=gl][data-access=active][data-studio-mode=shoot]:not(.reviewing,.exporting,.stale) #viewfinder:not(.editing-pads) #optical{display:block}
+body #viewfinder .glass{
+ --shine:linear-gradient(151deg,#ffffff26 0%,#ffffff05 36%,#ffffff00 57%,#fff1 100%);
+ background:var(--shine),rgba(26,31,35,.29);border-color:#ffffff36;
+ box-shadow:inset .5px 1px 1.25px #ffffff75,inset -.5px -.8px 1px #ffffff54,inset 0 -2px 3px #0002,0 2px 4px #0002,0 7px 16px #090c1226;
+ -webkit-backdrop-filter:blur(5px) saturate(135%);backdrop-filter:blur(5px) saturate(135%);
+ text-shadow:0 1px 2px #0008,0 0 5px #0003;
+}
+body #viewfinder .glass:is(.pad,.control-strip){
+ background:var(--shine),#121a201c;backdrop-filter:blur(1.6px);-webkit-backdrop-filter:blur(1.6px)}
+body[data-material=gl][data-access=active][data-studio-mode=shoot]:not(.reviewing,.exporting,.stale) #viewfinder:not(.editing-pads) .glass:not(#release){
+ background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid #ffffff36;
+ box-shadow:inset 0 .7px 1px #ffffff45,inset 0 -.5px 1px #ffffff20,0 2px 4px #0002,0 6px 14px #0002}
+body #viewfinder #release{background:var(--shine),#b5dcf8de;text-shadow:none}
+body #movementBar [aria-pressed=true]{background:#161d22a6;box-shadow:inset 0 .6px 1px #0004,0 .7px 1px #fff5;color:#fff}
+body #movementBar button{text-shadow:0 1px 3px #0009;font-weight:550}
+body #movementBar #speedCycle{color:#d8edff}
+body #viewfinder :is(.knob,.height-thumb){
+ background:#eef1f0;
+ border:1px solid #ffffffab;
+ box-shadow:inset 0 -1px 1px #16243112,0 1px 2px #06141f38,0 3px 7px #06141f24}
+body .height-thumb{border-radius:99px}
+body #viewfinder .pad:active .knob{
+ background:#dfeaf1;box-shadow:inset 0 1px 2px #15241f1a,0 1px 3px #06141f40}
+body .chevrons i,body #cameraHud svg{filter:drop-shadow(0 1px 1.3px #0007)}
+body #record{border:1px solid #fffb;box-shadow:inset 0 1px 1px #fffc,0 3px 10px #0004;background:#1b202661}
+body .record-glyph{background:#ff413a}
+body #viewfinder #moveGroup.locked #move,body #viewfinder .pad.engaged{outline:1px solid var(--accent)}
+body #viewfinder #moveGroup.locked .knob{background:var(--accent)}
+/* Light frosted panels keep form labels readable over a busy live frame. */
+#viewfinder :is(#settings,#editPanel,#galleryPanel,#tablePanel,#exportPanel) {
+ background:linear-gradient(150deg,#f6f9fce8,#e5ecf2e3);
+ border:1px solid #ffffffbe;
+ box-shadow:inset 0 1px 0 #fff9,0 8px 28px #0c1c253b;
+ -webkit-backdrop-filter:blur(18px) saturate(115%);backdrop-filter:blur(18px) saturate(115%);
+}
+#settings .settings-actions button {border-radius:99px;background:#ffffffc9}
+#settings input[type=range] {accent-color:#467da2}
+@media(prefers-reduced-transparency:reduce){
+ #viewfinder :is(#settings,#editPanel,#galleryPanel,#tablePanel,#exportPanel){background:#edf2f3;backdrop-filter:none;-webkit-backdrop-filter:none}
+
+ body #viewfinder .glass, body #viewfinder .glass:is(.pad,.control-strip){background:#303839;backdrop-filter:none;-webkit-backdrop-filter:none}
+ body #viewfinder #release{background:var(--accent)}
+}
